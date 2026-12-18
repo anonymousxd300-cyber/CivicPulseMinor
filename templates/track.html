@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Track a report &mdash; CivicPulse
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+ </head>
+ <body>
+  <nav class="nav shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <button class="mobile-menu" id="mobileMenu">
+    ☰
+   </button>
+   <div class="nav-links" id="navLinks">
+    <a href="/">
+     Overview
+    </a>
+    <a href="/report">
+     Report issue
+    </a>
+    <a class="active" href="/track">
+     Track report
+    </a>
+    {% if account_role == 'admin' %}
+    <a href="/dashboard">
+     Admin console
+    </a>
+    {% elif account_role == 'user' %}
+    <a href="/my-reports">
+     My reports
+    </a>
+    {% endif %}
+   </div>
+   <div class="nav-actions">
+    <button aria-label="Toggle theme" class="icon-btn theme-toggle">
+     ◐
+    </button>
+    {% if account %}
+    <span class="role-chip">
+     {{ account_role|upper }} &middot; {{ account }}
+    </span>
+    <a class="nav-cta" href="/logout">
+     Sign out &nearrow;
+    </a>
+    {% else %}
+    <a class="nav-cta" href="/login">
+     Sign in &nearrow;
+    </a>
+    {% endif %}
+   </div>
+  </nav>
+  <main class="shell page-shell">
+   <header class="page-hero track-hero reveal">
+    <div>
+     <span class="eyebrow">
+      <span class="pulse-dot">
+      </span>
+      CITIZEN SIGNAL / TRACKING
+     </span>
+     <h1>
+      Stay in
+      <br/>
+      <em>
+       the loop.
+      </em>
+     </h1>
+     <p>
+      Every report has a journey. Enter your unique tracking code to see the latest status of your civic issue.
+     </p>
+    </div>
+    <div class="track-graphic">
+     <div class="track-ring ring-one">
+     </div>
+     <div class="track-ring ring-two">
+     </div>
+     <div class="track-ring ring-three">
+     </div>
+     <span>
+      ⌁
+     </span>
+     <small>
+      LIVE STATUS
+      <br/>
+      PROTOCOL
+     </small>
+    </div>
+   </header>
+   {% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}
+   <div class="flash {{cat}}">
+    {{msg}}
+   </div>
+   {% endfor %}{% endwith %}
+   <section class="track-layout">
+    <div class="panel-surface track-search reveal">
+     <span class="eyebrow">
+      LOOK UP YOUR REPORT
+     </span>
+     <h2>
+      Enter your signal ID.
+     </h2>
+     <p>
+      You'll find this code on the confirmation page after submitting a report.
+     </p>
+     <form class="track-form" method="GET">
+      <div class="track-input-wrap">
+       <span>
+        ⌁
+       </span>
+       <input autocomplete="off" name="code" placeholder="CP-A1B2C3D4" required="" value="{{ code }}"/>
+      </div>
+      <button class="button button-dark">
+       Find my report
+       <span>
+        &nearrow;
+       </span>
+      </button>
+     </form>
+     <div class="mono input-hint">
+      FORMAT: CP-XXXXXXXX
+     </div>
+    </div>
+    {% if complaint %}
+    <article class="track-result-card reveal">
+     <div class="result-topline">
+      <span class="eyebrow">
+       REPORT FOUND / #{{ complaint['id'] }}
+      </span>
+      <span class="status status-{{ complaint['status']|lower|replace(' ','-') }}">
+       {{ complaint['status'] }}
+      </span>
+     </div>
+     <div class="result-heading">
+      <div>
+       <span class="mono muted">
+        TRACKING IDENTIFIER
+       </span>
+       <div class="code" id="trackingCode">
+        {{ complaint['tracking_code'] }}
+       </div>
+      </div>
+      <button class="icon-btn copy-code" id="copyCode" title="Copy tracking code">
+       ▢
+      </button>
+     </div>
+     <div class="result-issue">
+      <span class="issue-category">
+       {{ complaint['category'] }}
+      </span>
+      <h2>
+       {{ complaint['description'] }}
+      </h2>
+      <p>
+       &target; {{ complaint['location'] }}
+      </p>
+     </div>
+     <div class="timeline-wrap">
+      <div class="timeline-heading">
+       <span class="eyebrow">
+        RESOLUTION JOURNEY
+       </span>
+       <span class="mono">
+        STATUS TRACKER / 01
+       </span>
+      </div>
+      <div class="timeline">
+       <div class="timeline-step done">
+        <i>
+         &checkmark;
+        </i>
+        <b>
+         Submitted
+        </b>
+        <small>
+         Report received
+        </small>
+       </div>
+       <div class="timeline-step {% if complaint['status'] in ['In Progress','Resolved'] %}done{% endif %}">
+        <i>
+         02
+        </i>
+        <b>
+         In progress
+        </b>
+        <small>
+         Being addressed
+        </small>
+       </div>
+       <div class="timeline-step {% if complaint['status']=='Resolved' %}done{% endif %}">
+        <i>
+         &checkmark;
+        </i>
+        <b>
+         Resolved
+        </b>
+        <small>
+         Issue completed
+        </small>
+       </div>
+      </div>
+     </div>
+     <div class="result-meta">
+      <div>
+       <small>
+        SUBMITTED
+       </small>
+       <b>
+        {{ complaint['created_at'] }}
+       </b>
+      </div>
+      <div>
+       <small>
+        REPORT NUMBER
+       </small>
+       <b>
+        #{{ complaint['id'] }}
+       </b>
+      </div>
+      <div>
+       <small>
+        CURRENT STATUS
+       </small>
+       <b>
+        {{ complaint['status'] }}
+       </b>
+      </div>
+     </div>
+    </article>
+    {% else %}
+    <div class="track-empty reveal">
+     <div class="empty-symbol">
+      ⌁
+     </div>
+     <h3>
+      Your report journey starts here.
+     </h3>
+     <p>
+      Enter the tracking code above to pull up your report status.
+     </p>
+    </div>
+    {% endif %}
+   </section>
+  </main>
+  <footer class="footer shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <span>
+    Stay informed. Stay involved.
+   </span>
+   <span class="mono">
+    2026 / IND
+   </span>
+  </footer>
+  <script src="{{ url_for('static', filename='app.js') }}">
+  </script>
+  <script>
+   document.getElementById('copyCode')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('trackingCode').textContent.trim());showToast('Tracking code copied.')}catch(e){showToast('Could not copy code.','error')}});
+  </script>
+ </body>
+</html>

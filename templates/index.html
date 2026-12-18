@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#f5f6f2" name="theme-color"/>
+  <title>
+   CivicPulse &mdash; City, in sync.
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+ </head>
+ <body>
+  <div class="ambient ambient-one">
+  </div>
+  <div class="ambient ambient-two">
+  </div>
+  <nav class="nav shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <button aria-label="Open navigation" class="mobile-menu" id="mobileMenu">
+    ☰
+   </button>
+   <div class="nav-links" id="navLinks">
+    <a class="active" href="/">
+     Overview
+    </a>
+    <a href="/report">
+     Report issue
+    </a>
+    <a href="/track">
+     Track report
+    </a>
+    {% if account_role == 'admin' %}
+    <a href="/dashboard">
+     Admin console
+    </a>
+    {% elif account_role == 'user' %}
+    <a href="/my-reports">
+     My reports
+    </a>
+    {% else %}
+    <a href="/login">
+     Sign in
+    </a>
+    {% endif %}
+   </div>
+   <div class="nav-actions">
+    <button aria-label="Toggle theme" class="icon-btn theme-toggle" title="Toggle theme">
+     ◐
+    </button>
+    {% if account %}
+    <a class="nav-cta" href="{{ url_for('logout') }}">
+     {{ account.split(' ')[0] }} &middot; Sign out &nearrow;
+    </a>
+    {% else %}
+    <a class="nav-cta" href="/register">
+     Join CivicPulse
+     <span>
+      &nearrow;
+     </span>
+    </a>
+    {% endif %}
+   </div>
+  </nav>
+  <main>
+   <section class="hero shell">
+    <div class="hero-copy reveal">
+     <div class="eyebrow">
+      <span class="pulse-dot">
+      </span>
+      A SMARTER WAY TO SHAPE YOUR CITY
+      <span class="eyebrow-line">
+      </span>
+      VOL. 01
+     </div>
+     <h1>
+      Your city.
+      <br/>
+      <span class="headline-accent">
+       Your signal.
+      </span>
+      <br/>
+      Real change.
+     </h1>
+     <p class="hero-description">
+      The little things that make a city better start with someone who cares enough to report them. Turn street-level observations into action.
+     </p>
+     <div class="hero-actions">
+      <a class="button button-dark" href="/report">
+       Report an issue
+       <span>
+        &nearrow;
+       </span>
+      </a>
+      <a class="text-link" href="/dashboard">
+       Explore the live pulse
+       <span>
+        &rarr;
+       </span>
+      </a>
+     </div>
+     <div class="hero-footnote">
+      <span class="avatar-stack">
+       <i>
+        ✳
+       </i>
+       <i>
+        ⌁
+       </i>
+       <i>
+        ◎
+       </i>
+      </span>
+      <span>
+       A clearer line between citizens and civic action.
+      </span>
+      <span class="mono">
+       IND / IN
+      </span>
+     </div>
+    </div>
+    <div class="hero-visual reveal">
+     <div class="visual-top">
+      <span class="mono">
+       CIVICPULSE / SIGNAL MAP
+      </span>
+      <span class="live-label">
+       <i>
+       </i>
+       SYSTEM ONLINE
+      </span>
+     </div>
+     <div class="orbit orbit-a">
+     </div>
+     <div class="orbit orbit-b">
+     </div>
+     <div class="city-grid">
+      <div class="map-road road-a">
+      </div>
+      <div class="map-road road-b">
+      </div>
+      <div class="map-road road-c">
+      </div>
+      <div class="map-road road-d">
+      </div>
+      <span class="map-pin pin-a">
+       <b>
+        !
+       </b>
+      </span>
+      <span class="map-pin pin-b">
+       <b>
+        &nearrow;
+       </b>
+      </span>
+      <span class="map-pin pin-c">
+       <b>
+        +
+       </b>
+      </span>
+      <span class="map-pin pin-d">
+       <b>
+        !
+       </b>
+      </span>
+      <div class="map-label label-a">
+       VIJAY NAGAR
+       <small>
+        22.7533&deg; N
+       </small>
+      </div>
+      <div class="map-label label-b">
+       PALASIA
+       <small>
+        ACTIVE ZONE
+       </small>
+      </div>
+     </div>
+     <div class="visual-bottom">
+      <div>
+       <span class="mono muted">
+        THE CIVIC LOOP
+       </span>
+       <strong>
+        Notice
+        <b>
+         &rarr;
+        </b>
+        Report
+        <b>
+         &rarr;
+        </b>
+        Resolve
+       </strong>
+      </div>
+      <div class="visual-index">
+       01
+       <span>
+        /
+       </span>
+       03
+      </div>
+     </div>
+     <div class="floating-note">
+      <span class="note-icon">
+       ✳
+      </span>
+      <span>
+       <b>
+        Every signal matters.
+       </b>
+       <small>
+        One report can move a neighbourhood.
+       </small>
+      </span>
+     </div>
+    </div>
+   </section>
+   <section class="metrics shell reveal">
+    <div class="metric-intro">
+     <span class="eyebrow">
+      THE COMMUNITY FEED
+     </span>
+     <p>
+      Real reports.
+      <br/>
+      Real momentum.
+     </p>
+    </div>
+    <div class="metric">
+     <strong data-count="{{ total }}">
+      {{ total }}
+     </strong>
+     <span>
+      Reports submitted
+     </span>
+     <small>
+      ALL-TIME SIGNALS
+     </small>
+    </div>
+    <div class="metric">
+     <strong data-count="{{ resolved }}">
+      {{ resolved }}
+     </strong>
+     <span>
+      Issues resolved
+     </span>
+     <small>
+      COMPLETED ACTIONS
+     </small>
+    </div>
+    <div class="metric metric-note">
+     <span class="metric-icon">
+      &nearrow;
+     </span>
+     <strong>
+      24
+      <span>
+       /
+      </span>
+      7
+     </strong>
+     <span>
+      Always open for your city
+     </span>
+     <small>
+      NO OFFICE HOURS
+     </small>
+    </div>
+   </section>
+   <section class="manifesto section-pad">
+    <div class="shell manifesto-grid">
+     <div class="section-kicker reveal">
+      <span class="eyebrow">
+       01 &mdash; WHY CIVICPULSE
+      </span>
+      <span class="vertical-note">
+       SMALL SIGNALS. BIGGER SYSTEMS.
+      </span>
+     </div>
+     <div class="manifesto-copy reveal">
+      <h2>
+       A better city isn't
+       <br/>
+       built
+       <em>
+        by accident.
+       </em>
+      </h2>
+      <p>
+       It's built when someone reports the broken streetlight. When a blocked drain gets noticed before the rain. When the right people can see what needs attention first.
+      </p>
+      <a class="under-link" href="/report">
+       Put an issue on the map
+       <span>
+        &nearrow;
+       </span>
+      </a>
+     </div>
+    </div>
+   </section>
+   <section class="workflow shell section-pad">
+    <div class="section-heading reveal">
+     <div>
+      <span class="eyebrow">
+       02 &mdash; THE PROCESS
+      </span>
+      <h2>
+       From street-level
+       <br/>
+       <em>
+        to city-scale.
+       </em>
+      </h2>
+     </div>
+     <p>
+      One simple loop connects citizens, useful information and the people responsible for action.
+     </p>
+    </div>
+    <div class="workflow-grid">
+     <article class="workflow-card reveal">
+      <span class="card-number">
+       01 / CAPTURE
+      </span>
+      <div class="workflow-icon">
+       &target;
+      </div>
+      <h3>
+       Pinpoint the problem.
+      </h3>
+      <p>
+       Describe the issue, add a photo and mark its exact location on the map.
+      </p>
+      <span class="card-arrow">
+       &nearrow;
+      </span>
+     </article>
+     <article class="workflow-card reveal">
+      <span class="card-number">
+       02 / UNDERSTAND
+      </span>
+      <div class="workflow-icon">
+       ✳
+      </div>
+      <h3>
+       Make sense of it.
+      </h3>
+      <p>
+       The Smart Issue Assistant suggests a category and urgency using description keywords.
+      </p>
+      <span class="card-arrow">
+       &nearrow;
+      </span>
+     </article>
+     <article class="workflow-card reveal">
+      <span class="card-number">
+       03 / MOVE
+      </span>
+      <div class="workflow-icon">
+       &nearrow;
+      </div>
+      <h3>
+       Keep the loop moving.
+      </h3>
+      <p>
+       Track progress and see how reports are prioritised on the operations dashboard.
+      </p>
+      <span class="card-arrow">
+       &nearrow;
+      </span>
+     </article>
+    </div>
+   </section>
+   <section class="closing shell reveal">
+    <div>
+     <span class="eyebrow">
+      YOUR NEIGHBOURHOOD IS LISTENING
+     </span>
+     <h2>
+      See something?
+      <br/>
+      <em>
+       Send the signal.
+      </em>
+     </h2>
+    </div>
+    <a class="button button-lime" href="/report">
+     Start a report
+     <span>
+      &nearrow;
+     </span>
+    </a>
+    <div class="closing-orb">
+    </div>
+   </section>
+  </main>
+  <footer class="footer shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <span>
+    Intelligent Civic Issue Reporting &amp; Prioritization System
+   </span>
+   <span class="mono">
+    DESIGNED FOR BETTER CITIES &middot; 2026
+   </span>
+  </footer>
+  <div class="command-hint" id="commandHint">
+   <kbd>
+    ⌘
+   </kbd>
+   <kbd>
+    K
+   </kbd>
+   Quick navigation
+  </div>
+  <div aria-hidden="true" class="command-overlay" id="commandOverlay">
+   <div class="command-box">
+    <div class="command-search">
+     &telrec;
+     <input autocomplete="off" id="commandInput" placeholder="Where would you like to go?"/>
+     <kbd>
+      ESC
+     </kbd>
+    </div>
+    <div class="command-options">
+     <a href="/report">
+      <span>
+       ＋
+      </span>
+      Create a report
+      <kbd>
+       &crarr;
+      </kbd>
+     </a>
+     <a href="/dashboard">
+      <span>
+       ▦
+      </span>
+      Open live dashboard
+     </a>
+     <a href="/track">
+      <span>
+       ⌁
+      </span>
+      Track a report
+     </a>
+     <a href="/">
+      <span>
+       ⌂
+      </span>
+      Home
+     </a>
+    </div>
+    <div class="command-footer">
+     CIVICPULSE QUICK JUMP
+     <span>
+      &uarr; &darr; TO NAVIGATE
+     </span>
+    </div>
+   </div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}">
+  </script>
+ </body>
+</html>

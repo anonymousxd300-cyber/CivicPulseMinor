@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   My reports &middot; CivicPulse
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+ </head>
+ <body>
+  <nav class="nav shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <div class="nav-links">
+    <a href="/">
+     Overview
+    </a>
+    <a href="/report">
+     Report issue
+    </a>
+    <a class="active" href="/my-reports">
+     My reports
+    </a>
+    <a href="/rewards">
+     Rewards
+    </a>
+   </div>
+   <div class="nav-actions">
+    <span class="role-chip citizen-chip">
+     CITIZEN &middot; {{ account }}
+    </span>
+    <a class="nav-cta" href="/logout">
+     Sign out &nearrow;
+    </a>
+   </div>
+  </nav>
+  <main class="portal shell">
+   <div class="portal-head">
+    <div>
+     <div class="eyebrow">
+      <span class="pulse-dot">
+      </span>
+      CITIZEN WORKSPACE
+     </div>
+     <h1>
+      Your city.
+      <br/>
+      <em>
+       Your reports.
+      </em>
+     </h1>
+     <p>
+      Follow the progress of every issue you've raised. Updates from the civic team appear here.
+     </p>
+    </div>
+    <a class="button button-dark" href="/report">
+     ＋ New report
+    </a>
+   </div>
+   <div class="portal-stats">
+    <div>
+     <strong>
+      {{ reports|length }}
+     </strong>
+     <span>
+      Reports submitted
+     </span>
+    </div>
+    <div>
+     <strong>
+      {{ reports|selectattr('status', 'equalto', 'Pending')|list|length }}
+     </strong>
+     <span>
+      Awaiting review
+     </span>
+    </div>
+    <div>
+     <strong>
+      {{ reports|selectattr('status', 'equalto', 'In Progress')|list|length }}
+     </strong>
+     <span>
+      Being addressed
+     </span>
+    </div>
+    <div>
+     <strong>
+      {{ reports|selectattr('status', 'equalto', 'Resolved')|list|length }}
+     </strong>
+     <span>
+      Resolved
+     </span>
+    </div>
+   </div>
+   <section style="margin:24px 0;padding:24px 28px;border-radius:18px;background:linear-gradient(115deg,#18251e,#304c37);color:#f5f8ef;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+    <div><span style="font-size:11px;letter-spacing:2px;opacity:.75">CIVICPULSE REWARDS</span><h2 style="margin:8px 0;font-size:30px">{{ points }} <small style="font-size:14px">POINTS</small></h2><p style="margin:0;opacity:.8">Earn points when admins verify your report and when an issue is resolved.</p></div>
+    <a class="button button-lime" href="/rewards">Explore reward store ↗</a>
+   </section>
+   <div class="portal-grid">
+    <section>
+     <div class="portal-section-head">
+      <div>
+       <span class="eyebrow">
+        YOUR ACTIVITY
+       </span>
+       <h2>
+        Report history
+       </h2>
+      </div>
+      <span class="mono">
+       {{ reports|length }} TOTAL
+      </span>
+     </div>
+     {% if reports %}
+     <div class="citizen-report-list">
+      {% for report in reports %}
+      <article class="citizen-report">
+       <div class="report-symbol">
+        {% if report.category == 'Pothole' %}⌁{% elif report.category == 'Garbage' %}♻{% elif report.category == 'Water Leakage' %}◉{% elif report.category == 'Broken Streetlight' %}✳{% elif report.category == 'Unauthorized Hoardings & Banners' %}▤{% else %}&target;{% endif %}
+       </div>
+       <div class="citizen-report-main">
+        <div class="report-meta">
+         <span>
+          {{ report.category }}
+         </span>
+         <span>
+          &middot;
+         </span>
+         <span>
+          {{ report.created_at }}
+         </span>
+        </div>
+        <h3>
+         {{ report.description }}
+        </h3>
+        <p>
+         &target; {{ report.location }}
+        </p>
+        <div class="tracking-inline">
+         TRACKING ID
+         <b>
+          {{ report.tracking_code or 'Legacy report' }}
+         </b>
+         {% if report.tracking_code %}
+         <a href="{{ url_for('track', code=report.tracking_code) }}">
+          View timeline &nearrow;
+         </a>
+         {% endif %}
+        </div>
+       </div>
+       <span class="status-pill status-{{ report.status|lower|replace(' ', '-') }}">
+        {{ report.status }}
+       </span>
+      </article>
+      {% endfor %}
+     </div>
+     {% else %}
+     <div class="empty-state">
+      <span>
+       ✳
+      </span>
+      <h3>
+       Your first signal starts here.
+      </h3>
+      <p>
+       Report a pothole, overflowing drain or any civic issue in your neighbourhood.
+      </p>
+      <a class="button button-dark" href="/report">
+       Create your first report &nearrow;
+      </a>
+     </div>
+     {% endif %}
+    </section>
+    <aside class="activity-panel">
+     <span class="eyebrow">
+      LIVE UPDATES
+     </span>
+     <h2>
+      What's moving
+     </h2>
+     {% if updates %}
+     <div class="activity-list">
+      {% for update in updates %}
+      <div class="activity-item">
+       <i>
+       </i>
+       <div>
+        <b>
+         {{ update.status }}
+        </b>
+        <p>
+         {{ update.note or 'Your report status was updated by the civic team.' }}
+        </p>
+        <small>
+         {{ update.created_at }} &middot; {{ update.tracking_code }}
+        </small>
+       </div>
+      </div>
+      {% endfor %}
+     </div>
+     {% else %}
+     <p class="muted-copy">
+      No status updates yet. When an administrator reviews your report, you'll see the update here.
+     </p>
+     {% endif %}
+     <div class="privacy-note">
+      🔒
+      <span>
+       <b>
+        Your reports are private to your account.
+       </b>
+       <small>
+        Only you and authorised CivicPulse administrators can view your submitted report details.
+       </small>
+      </span>
+     </div>
+    </aside>
+   </div>
+  </main>
+  <footer class="footer shell">
+   <span>
+    &copy; 2026 CIVICPULSE
+   </span>
+   <span class="mono">
+    CITIZEN PORTAL &middot; YOUR SIGNAL MATTERS
+   </span>
+  </footer>
+ </body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   New report &mdash; CivicPulse
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <nav class="nav shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <button class="mobile-menu" id="mobileMenu">
+    ☰
+   </button>
+   <div class="nav-links" id="navLinks">
+    <a href="/">
+     Overview
+    </a>
+    <a class="active" href="/report">
+     Report issue
+    </a>
+    <a href="/track">
+     Track report
+    </a>
+    {% if account_role == 'admin' %}
+    <a href="/dashboard">
+     Admin console
+    </a>
+    {% elif account_role == 'user' %}
+    <a href="/my-reports">
+     My reports
+    </a>
+    {% endif %}
+   </div>
+   <div class="nav-actions">
+    <button aria-label="Toggle theme" class="icon-btn theme-toggle">
+     ◐
+    </button>
+    {% if account %}
+    <span class="role-chip">
+     {{ account_role|upper }} &middot; {{ account }}
+    </span>
+    <a class="nav-cta" href="/logout">
+     Sign out &nearrow;
+    </a>
+    {% else %}
+    <a class="nav-cta" href="/login">
+     Sign in &nearrow;
+    </a>
+    {% endif %}
+   </div>
+  </nav>
+  <main class="shell page-shell">
+   <header class="page-hero reveal">
+    <div>
+     <span class="eyebrow">
+      <span class="pulse-dot">
+      </span>
+      CITIZEN SIGNAL / NEW ENTRY
+     </span>
+     <h1>
+      Put it on
+      <br/>
+      <em>
+       the map.
+      </em>
+     </h1>
+     <p>
+      A clear report is the first step towards a better street. Give us the details and we'll help organise the signal.
+     </p>
+    </div>
+    <div class="page-hero-aside">
+     <span class="mono">
+      FORM 001 &mdash; CIVIC ISSUE
+     </span>
+     <strong>
+      01
+      <span>
+       /
+      </span>
+      02
+     </strong>
+     <small>
+      ISSUE DETAILS
+      <br/>
+      + LOCATION
+     </small>
+    </div>
+   </header>
+   {% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}
+   <div class="flash {{cat}}">
+    {{msg}}
+   </div>
+   {% endfor %}{% endwith %}
+   <form class="report-layout" enctype="multipart/form-data" id="form" method="POST">
+    <section class="form-main panel-surface reveal">
+     <div class="panel-heading">
+      <div>
+       <span class="eyebrow">
+        01 &mdash; THE DETAILS
+       </span>
+       <h2>
+        What did you notice?
+       </h2>
+      </div>
+      <span class="required-note">
+       * REQUIRED FIELDS
+      </span>
+     </div>
+     <div class="field-grid">
+      <div class="field">
+       <label for="category">
+        Issue category
+        <b>
+         *
+        </b>
+       </label>
+       <select id="category" name="category" required="">
+        <option value="">
+         Choose a category
+        </option>
+        {% for c in ['Pothole','Garbage','Water Leakage','Broken Streetlight','Drainage','Unauthorized Hoardings & Banners','Other'] %}
+        <option>
+         {{ c }}
+        </option>
+        {% endfor %}
+       </select>
+      </div>
+      <div class="field">
+       <label for="location">
+        Area / street name
+        <b>
+         *
+        </b>
+       </label>
+       <input id="location" name="location" placeholder="e.g. Vijay Nagar, Indore" required=""/>
+      </div>
+     </div>
+     <div class="field">
+      <div class="label-row">
+       <label for="description">
+        Describe the issue
+        <b>
+         *
+        </b>
+       </label>
+       <span class="mono" id="charCount">
+        0 / 600
+       </span>
+      </div>
+      <textarea id="description" maxlength="600" name="description" placeholder="What happened? Where exactly? Who or what is affected? Add enough detail to help someone understand the problem..." required=""></textarea>
+      <div class="field-foot">
+       <span>
+        Be specific. Clear details help with prioritisation.
+       </span>
+       <span>
+        MIN. 8 CHARACTERS
+       </span>
+      </div>
+     </div>
+     <div class="assistant-card">
+      <div class="assistant-top">
+       <div class="assistant-symbol">
+        ✳
+       </div>
+       <div>
+        <span class="eyebrow">
+         CIVICPULSE INTELLIGENCE
+        </span>
+        <h3>
+         Smart Issue Assistant
+         <span class="beta-tag">
+          BETA
+         </span>
+        </h3>
+       </div>
+       <span class="assistant-spark">
+        ✦
+       </span>
+      </div>
+      <p>
+       Get a quick suggestion based on keywords in your description. You stay in control of the final values.
+      </p>
+      <button class="button button-outline" id="analyse" type="button">
+       <span>
+        ✧
+       </span>
+       Analyse my description
+      </button>
+      <div aria-live="polite" class="ai-result" id="aiResult">
+      </div>
+      <small class="disclaimer">
+       Prototype: keyword-based suggestions, not a trained AI model.
+      </small>
+     </div>
+     <div class="field-grid">
+      <div class="field">
+       <label for="severity">
+        Severity
+        <b>
+         *
+        </b>
+       </label>
+       <select id="severity" name="severity" required="">
+        <option value="">
+         How serious is it?
+        </option>
+        {% for n,t in [(1,'1 — Very low'),(2,'2 — Low'),(3,'3 — Moderate'),(4,'4 — High'),(5,'5 — Critical')] %}
+        <option value="{{n}}">
+         {{t}}
+        </option>
+        {% endfor %}
+       </select>
+      </div>
+      <div class="field">
+       <label for="traffic">
+        Traffic impact
+        <b>
+         *
+        </b>
+       </label>
+       <select id="traffic" name="traffic_impact" required="">
+        <option value="">
+         Impact on movement?
+        </option>
+        {% for n,t in [(1,'1 — Very low'),(2,'2 — Low'),(3,'3 — Moderate'),(4,'4 — High'),(5,'5 — Severe')] %}
+        <option value="{{n}}">
+         {{t}}
+        </option>
+        {% endfor %}
+       </select>
+      </div>
+     </div>
+     <div class="field">
+      <label>
+       Attach a photo
+       <span class="optional-tag">
+        OPTIONAL
+       </span>
+      </label>
+      <label class="upload-zone" for="imageInput" id="dropZone">
+       <input accept=".png,.jpg,.jpeg,.webp" hidden="" id="imageInput" name="image" type="file"/>
+       <span class="upload-icon">
+        &mapstoup;
+       </span>
+       <strong>
+        Drop an image here or
+        <u>
+         browse files
+        </u>
+       </strong>
+       <small>
+        PNG, JPG, JPEG or WEBP &middot; Maximum 5 MB
+       </small>
+       <img alt="Selected image preview" hidden="" id="imagePreview"/>
+      </label>
+     </div>
+    </section>
+    <aside class="form-side">
+     <section class="panel-surface map-panel reveal">
+      <div class="panel-heading">
+       <div>
+        <span class="eyebrow">
+         02 &mdash; THE LOCATION
+        </span>
+        <h2>
+         Where is it?
+        </h2>
+       </div>
+       <span class="map-live">
+        <i>
+        </i>
+        MAP LIVE
+       </span>
+      </div>
+      <p class="panel-description">
+       Search for a landmark, use your current location, or tap the map to drop a pin.
+      </p>
+      <div class="map-search">
+       <input id="place" placeholder="Search area or landmark"/>
+       <button class="button button-dark" id="search" type="button">
+        Find &nearrow;
+       </button>
+      </div>
+      <button class="location-button" id="locate" type="button">
+       ◎ Use my current location
+      </button>
+      <div id="map">
+      </div>
+      <div class="map-coordinates">
+       <span>
+        <i>
+        </i>
+        PIN LOCATION
+       </span>
+       <code id="coordinateText">
+        Awaiting location pin...
+       </code>
+      </div>
+      <input id="lat" name="latitude" type="hidden"/>
+      <input id="lng" name="longitude" type="hidden"/>
+     </section>
+     <div class="privacy-note reveal">
+      <span>
+       ◈
+      </span>
+      <p>
+       <b>
+        Your report, your signal.
+       </b>
+       <br/>
+       Location is used to place the issue on the civic map. Please avoid sharing personal or sensitive information in your description.
+      </p>
+     </div>
+    </aside>
+    <div class="form-submit-bar">
+     <div>
+      <span class="submit-indicator">
+      </span>
+      <span>
+       Ready when you are.
+      </span>
+      <small>
+       Review your details before submitting.
+      </small>
+     </div>
+     <button class="button button-lime" type="submit">
+      Submit civic report
+      <span>
+       &nearrow;
+      </span>
+     </button>
+    </div>
+   </form>
+  </main>
+  <footer class="footer shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <span>
+    Better information for better neighbourhoods.
+   </span>
+   <span class="mono">
+    2026 / IND
+   </span>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}">
+  </script>
+  <script>
+   const map=L.map('map').setView([22.7196,75.8577],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);let pin;
+function setPin(lat,lng){document.getElementById('lat').value=lat;document.getElementById('lng').value=lng;if(pin)map.removeLayer(pin);pin=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],16);document.getElementById('coordinateText').textContent=lat.toFixed(5)+'° N, '+lng.toFixed(5)+'° E';document.querySelector('.map-coordinates').classList.add('has-pin')}
+map.on('click',e=>setPin(e.latlng.lat,e.latlng.lng));
+async function searchPlace(){const q=document.getElementById('place').value.trim();if(!q)return showToast('Enter an area or landmark first.','error');const b=document.getElementById('search');b.disabled=true;b.textContent='Searching…';try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const d=await r.json();if(!d.length)showToast('No matching place found. Try another search.','error');else setPin(+d[0].lat,+d[0].lon)}catch(e){showToast('Location search failed. Please try again.','error')}finally{b.disabled=false;b.textContent='Find ↗'}}
+document.getElementById('search').onclick=searchPlace;document.getElementById('place').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchPlace()}});document.getElementById('locate').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>setPin(p.coords.latitude,p.coords.longitude),()=>showToast('Location permission unavailable.','error')):showToast('Geolocation is unavailable.','error');
+document.getElementById('form').addEventListener('submit',e=>{if(!document.getElementById('lat').value){e.preventDefault();showToast('Please pin the issue location on the map.','error')}});
+const description=document.getElementById('description');description.addEventListener('input',()=>document.getElementById('charCount').textContent=description.value.length+' / 600');let suggestion;
+document.getElementById('analyse').onclick=async()=>{const text=description.value.trim();if(text.length<8)return showToast('Add a little more detail first.','error');const b=document.getElementById('analyse');b.disabled=true;b.innerHTML='<span class="spinner"></span> Analysing signal…';try{const r=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({description:text})});suggestion=await r.json();const box=document.getElementById('aiResult');box.innerHTML=`<div class="ai-result-grid"><div><small>SUGGESTED CATEGORY</small><b>${safe(suggestion.category)}</b></div><div><small>SEVERITY</small><b>${suggestion.severity}/5</b></div><div><small>TRAFFIC IMPACT</small><b>${suggestion.traffic}/5</b></div></div><p>${safe(suggestion.recommendation)}</p><small>${safe(suggestion.note)}</small><button type="button" class="button button-lime apply-button" id="applySuggestion">Apply suggestions ↗</button>`;box.classList.add('visible');document.getElementById('applySuggestion').onclick=()=>{document.getElementById('category').value=suggestion.category;document.getElementById('severity').value=suggestion.severity;document.getElementById('traffic').value=suggestion.traffic;showToast('Suggestions applied. Review before submitting.')}}catch(e){showToast('Analysis unavailable. Try again.','error')}finally{b.disabled=false;b.innerHTML='<span>✧</span> Analyse my description'}};
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const input=document.getElementById('imageInput'),zone=document.getElementById('dropZone'),preview=document.getElementById('imagePreview');function showFile(file){if(!file)return;if(file.size>5*1024*1024){input.value='';return showToast('Image must be 5 MB or smaller.','error')}if(!file.type.startsWith('image/')){input.value='';return showToast('Please choose an image file.','error')}preview.src=URL.createObjectURL(file);preview.hidden=false;zone.classList.add('has-file');zone.querySelector('strong').textContent=file.name}input.addEventListener('change',()=>showFile(input.files[0]));['dragenter','dragover'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add('dragging')}));['dragleave','drop'].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove('dragging')}));zone.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){input.files=e.dataTransfer.files;showFile(f)}});setTimeout(()=>map.invalidateSize(),250);
+  </script>
+ </body>
+</html>

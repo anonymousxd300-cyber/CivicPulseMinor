@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Operations dashboard &mdash; CivicPulse
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <nav class="nav shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <button class="mobile-menu" id="mobileMenu">
+    ☰
+   </button>
+   <div class="nav-links" id="navLinks">
+    <a href="/">
+     Overview
+    </a>
+    <a href="/report">
+     Report issue
+    </a>
+    <a href="/track">
+     Track report
+    </a>
+    <a class="active" href="/dashboard">
+     Admin console
+    </a>
+   </div>
+   <div class="nav-actions">
+    <button aria-label="Toggle theme" class="icon-btn theme-toggle">
+     ◐
+    </button>
+    <span class="role-chip">
+     ADMIN &middot; {{ account }}
+    </span>
+    <a class="nav-cta" href="/logout">
+     Sign out &nearrow;
+    </a>
+   </div>
+  </nav>
+  <main class="shell page-shell dashboard-shell">
+   <header class="dashboard-header reveal">
+    <div>
+     <span class="eyebrow">
+      <span class="pulse-dot">
+      </span>
+      CIVIC OPERATIONS / CONTROL ROOM
+     </span>
+     <h1>
+      City pulse
+      <span class="headline-accent">
+       .
+      </span>
+     </h1>
+     <p>
+      One view of what's happening across the neighbourhood. Prioritised by reported urgency.
+      <strong class="admin-citizen-count">
+       {{ stats.citizens }} registered citizens
+      </strong>
+     </p>
+    </div>
+    <div class="dashboard-meta">
+     <div class="live-clock">
+      <span class="live-label">
+       <i>
+       </i>
+       LIVE VIEW
+      </span>
+      <strong id="liveClock">
+       --:--:--
+      </strong>
+      <small id="liveDate">
+       LOCAL SYSTEM TIME
+      </small>
+     </div>
+     <a class="button button-dark" href="/report">
+      ＋ New report
+     </a>
+    </div>
+   </header>
+   {% with messages=get_flashed_messages(with_categories=true) %}{% for cat,msg in messages %}
+   <div class="flash {{cat}}">
+    {{msg}}
+   </div>
+   {% endfor %}{% endwith %}
+   <section class="dashboard-stats">
+    <article class="dash-stat reveal">
+     <span class="dash-stat-icon">
+      ▤
+     </span>
+     <small>
+      TOTAL REPORTS
+     </small>
+     <strong>
+      {{ stats.total }}
+     </strong>
+     <span class="stat-caption">
+      All submitted signals
+     </span>
+    </article>
+    <article class="dash-stat reveal">
+     <span class="dash-stat-icon amber">
+      ◷
+     </span>
+     <small>
+      AWAITING ACTION
+     </small>
+     <strong>
+      {{ stats.pending }}
+     </strong>
+     <span class="stat-caption">
+      Pending review
+     </span>
+    </article>
+    <article class="dash-stat reveal">
+     <span class="dash-stat-icon blue">
+      &nearrow;
+     </span>
+     <small>
+      IN PROGRESS
+     </small>
+     <strong>
+      {{ stats.progress }}
+     </strong>
+     <span class="stat-caption">
+      Being addressed
+     </span>
+    </article>
+    <article class="dash-stat reveal">
+     <span class="dash-stat-icon red">
+      ⚑
+     </span>
+     <small>
+      HIGH PRIORITY
+     </small>
+     <strong>
+      {{ stats.high }}
+     </strong>
+     <span class="stat-caption">
+      Open &middot; score &ge; 70
+     </span>
+    </article>
+   </section>
+   <section class="dashboard-main-grid">
+    <div class="panel-surface map-dashboard reveal">
+     <div class="panel-heading">
+      <div>
+       <span class="eyebrow">
+        01 &mdash; GEOGRAPHY
+       </span>
+       <h2>
+        Issue landscape
+       </h2>
+      </div>
+      <div class="map-tools">
+       <button class="map-tool active" id="markersMode">
+        Pins
+       </button>
+       <button class="map-tool" id="heatMode">
+        Heat view
+       </button>
+       <button class="icon-btn" id="expandMap" title="Expand map">
+        ⛶
+       </button>
+      </div>
+     </div>
+     <p class="panel-description">
+      Explore reports by location. Select any marker for a quick summary.
+     </p>
+     <div id="issueMap">
+     </div>
+     <div class="map-legend">
+      <span>
+       <i class="legend-dot pending-dot">
+       </i>
+       Pending
+      </span>
+      <span>
+       <i class="legend-dot progress-dot">
+       </i>
+       In progress
+      </span>
+      <span>
+       <i class="legend-dot resolved-dot">
+       </i>
+       Resolved
+      </span>
+      <span class="mono" id="mapCount">
+       {{ map_data|length }} GEO-LOCATED REPORTS
+      </span>
+     </div>
+    </div>
+    <aside class="insights-column">
+     <section class="panel-surface insight-panel reveal">
+      <span class="eyebrow">
+       02 &mdash; REPORT MIX
+      </span>
+      <h2>
+       What needs attention?
+      </h2>
+      <p class="panel-description">
+       Reports grouped by civic issue category.
+      </p>
+      <div class="chart-wrap">
+       <canvas id="categoryChart">
+       </canvas>
+      </div>
+     </section>
+     <section class="panel-surface insight-panel reveal">
+      <span class="eyebrow">
+       03 &mdash; RESOLUTION
+      </span>
+      <h2>
+       Progress snapshot
+      </h2>
+      <p class="panel-description">
+       Current status of all submitted reports.
+      </p>
+      <div class="chart-wrap doughnut-wrap">
+       <canvas id="statusChart">
+       </canvas>
+      </div>
+     </section>
+    </aside>
+   </section>
+   <section class="panel-surface report-manager reveal">
+    <div class="manager-heading">
+     <div>
+      <span class="eyebrow">
+       04 &mdash; PRIORITY QUEUE
+      </span>
+      <h2>
+       Reports that need a response.
+      </h2>
+      <p class="panel-description">
+       Sorted by priority score, highest first.
+      </p>
+     </div>
+     <button class="button button-outline" id="exportCsv">
+      &darr; Export CSV
+     </button>
+    </div>
+    <div class="manager-controls">
+     <div class="search-control">
+      <span>
+       &telrec;
+      </span>
+      <input id="search" oninput="filterCards()" placeholder="Search issue, description or area&hellip;"/>
+     </div>
+     <select id="categoryFilter" onchange="filterCards()">
+      <option value="">
+       All categories
+      </option>
+      {% for c in ['Pothole','Garbage','Water Leakage','Broken Streetlight','Drainage','Unauthorized Hoardings & Banners','Other'] %}
+      <option>
+       {{ c }}
+      </option>
+      {% endfor %}
+     </select>
+     <select id="statusFilter" onchange="filterCards()">
+      <option value="">
+       All statuses
+      </option>
+      <option>
+       Pending
+      </option>
+      <option>
+       In Progress
+      </option>
+      <option>
+       Resolved
+      </option>
+     </select>
+     <span class="mono result-count" id="resultCount">
+      {{ complaints|length }} REPORTS
+     </span>
+    </div>
+    <div class="report-list" id="reportList">
+     {% for c in complaints %}
+     <article class="report-row" data-category="{{ c['category'] }}" data-id="{{ c['id'] }}" data-priority="{{ c['priority_score'] }}" data-search="{{ (c['category']~' '~c['description']~' '~c['location'])|lower }}" data-status="{{ c['status'] }}">
+      <div class="report-index">
+       <span class="mono">
+        #{{ '%03d'|format(c['id']) }}
+       </span>
+       <i>
+       </i>
+      </div>
+      <div class="report-content">
+       <div class="report-row-top">
+        <span class="issue-category">
+         {{ c['category'] }}
+        </span>
+        <span class="mono report-date">
+         {{ c['created_at'] }}
+        </span>
+       </div>
+       <h3>
+        {{ c['description'] }}
+       </h3>
+       <p class="report-location">
+        &target; {{ c['location'] }}{% if c['user_id'] %} &middot; CITIZEN #{{ c['user_id'] }}{% endif %}
+       </p>
+       <div class="report-facts">
+        <span>
+         SEVERITY
+         <b>
+          {{ c['severity'] }}/5
+         </b>
+        </span>
+        <span>
+         TRAFFIC
+         <b>
+          {{ c['traffic_impact'] }}/5
+         </b>
+        </span>
+        <span>
+         REPORTS
+         <b>
+          {{ c['report_count'] }}
+         </b>
+        </span>
+        {% if c['duplicate_of'] %}
+        <span>
+         &nearrow; DUPLICATE OF #{{ c['duplicate_of'] }}
+        </span>
+        {% endif %}
+       </div>
+       {% if c['ai_recommendation'] %}
+       <div class="recommendation-line">
+        ✳ {{ c['ai_recommendation'] }}
+        <small>
+         ASSISTANT SUGGESTION
+        </small>
+       </div>
+       {% endif %}{% if c['image_path'] %}
+       <a class="photo-link" href="{{ url_for('uploaded_file', filename=c['image_path']) }}" target="_blank">
+        &nearrow; View attached photo
+       </a>
+       {% endif %}
+      </div>
+      <div class="report-side">
+       <span class="priority-score">
+        <b>
+         {{ c['priority_score'] }}
+        </b>
+        <small>
+         PRIORITY
+         <br/>
+         SCORE
+        </small>
+       </span>
+       <span class="status status-{{ c['status']|lower|replace(' ','-') }}">
+        {{ c['status'] }}
+       </span>
+       <form action="{{ url_for('update_status', complaint_id=c['id']) }}" class="status-form" method="POST">
+        <input aria-label="Add an update note for report {{ c['id'] }}" maxlength="180" name="note" placeholder="Citizen update (optional)"/>
+        <select aria-label="Update status for report {{ c['id'] }}" name="status">
+         <option jinja_token_50_endselectedjinja_token_51_end="" value="Pending">
+          Pending
+         </option>
+         <option jinja_token_52_endselectedjinja_token_53_end="" value="In Progress">
+          In progress
+         </option>
+         <option jinja_token_54_endselectedjinja_token_55_end="" value="Resolved">
+          Resolved
+         </option>
+        </select>
+        <button title="Save status">
+         &nearrow;
+        </button>
+       </form>
+      </div>
+     </article>
+     {% else %}
+     <div class="empty-state">
+      <span>
+       ✳
+      </span>
+      <h3>
+       No signals yet.
+      </h3>
+      <p>
+       When citizens submit reports, they'll appear here.
+      </p>
+      <a class="button button-dark" href="/report">
+       Create first report &nearrow;
+      </a>
+     </div>
+     {% endfor %}
+    </div>
+    <div class="no-results" hidden="" id="noResults">
+     No reports match those filters.
+    </div>
+   </section>
+  </main>
+  <footer class="footer shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <span>
+    Prioritise transparently. Act locally.
+   </span>
+   <span class="mono">
+    OPS / 2026
+   </span>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js">
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}">
+  </script>
+  <script id="civicpulse-map-data" type="application/json">{{ map_data|tojson }}</script>
+  <script src="{{ url_for('static', filename='map.js') }}"></script>
+  <script>
+    const chartData = {{ charts|tojson }};
+
+    // Draw analytics charts only when the Chart.js library has loaded.
+    if (window.Chart) {
+      Chart.defaults.font.family = "DM Sans";
+      Chart.defaults.color = getComputedStyle(document.documentElement)
+        .getPropertyValue("--muted");
+
+      new Chart(document.getElementById("categoryChart"), {
+        type: "bar",
+        data: {
+          labels: chartData.categories.map((item) => item.label),
+          datasets: [{
+            data: chartData.categories.map((item) => item.value),
+            backgroundColor: ["#c6ef52", "#6178ff", "#f3a63b", "#37b98a", "#a98aff", "#f28a9b"],
+            borderRadius: 6,
+            maxBarThickness: 26
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+          labels: chartData.statuses.map((item) => item.label),
+          datasets: [{
+            data: chartData.statuses.map((item) => item.value),
+            backgroundColor: ["#f3a63b", "#6178ff", "#37b98a"],
+            borderWidth: 0,
+            hoverOffset: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "76%",
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+    } else {
+      console.warn("Chart.js did not load; dashboard charts are unavailable.");
+    }
+
+    function filterCards() {
+      const query = document.getElementById("search").value.toLowerCase();
+      const category = document.getElementById("categoryFilter").value;
+      const status = document.getElementById("statusFilter").value;
+      let visibleCount = 0;
+
+      document.querySelectorAll(".report-row").forEach((card) => {
+        const matches = card.dataset.search.includes(query)
+          && (!category || card.dataset.category === category)
+          && (!status || card.dataset.status === status);
+        card.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      document.getElementById("resultCount").textContent =
+        `${visibleCount} / {{ complaints|length }} REPORTS`;
+      document.getElementById("noResults").hidden = visibleCount !== 0;
+    }
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const rows = [["Report ID", "Category", "Description", "Location", "Severity",
+        "Traffic impact", "Report count", "Priority score", "Status"]];
+
+      document.querySelectorAll(".report-row:not([hidden])").forEach((card) => {
+        const clean = (selector) => card.querySelector(selector)?.textContent.replace(/\s+/g, " ").trim() || "";
+        const facts = card.querySelector(".report-facts")?.children || [];
+        rows.push([
+          card.dataset.id, clean(".issue-category"), clean("h3"), clean(".report-location"),
+          facts[0]?.textContent.trim() || "", facts[1]?.textContent.trim() || "",
+          facts[2]?.textContent.trim() || "", card.dataset.priority, card.dataset.status
+        ]);
+      });
+
+      const csv = rows.map((row) => row.map((value) =>
+        `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const downloadUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "civicpulse-reports.csv";
+      link.click();
+      URL.revokeObjectURL(downloadUrl);
+      if (typeof showToast === "function") showToast("Filtered reports exported as CSV.");
+    });
+  </script>
+ </body>
+</html>

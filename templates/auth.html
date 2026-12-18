@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   {{ 'Create citizen account' if mode == 'register' else 'Sign in' }} &middot; CivicPulse
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+ </head>
+ <body class="account-page">
+  <div class="account-shell">
+   <a class="brand" href="/">
+    <span class="brand-mark">
+     C
+     <span>
+      ✳
+     </span>
+    </span>
+    <span>
+     Civic
+     <span class="brand-light">
+      Pulse
+     </span>
+     <small>
+      COMMUNITY INTELLIGENCE
+     </small>
+    </span>
+   </a>
+   <div class="account-card">
+    <div class="eyebrow">
+     <span class="pulse-dot">
+     </span>
+     CIVICPULSE IDENTITY
+    </div>
+    <h1>
+     {{ 'Join your city.' if mode == 'register' else 'Good to see you.' }}
+    </h1>
+    <p class="account-sub">
+     {{ 'Create a citizen account to report issues and follow every update.' if mode == 'register' else 'Sign in to access your citizen workspace or administrator console.' }}
+    </p>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}
+    <div class="flash {{ category }}">
+     {{ message }}
+    </div>
+    {% endfor %}{% endwith %}
+    <form class="account-form" method="post">
+     {% if mode == 'register' %}
+     <label>
+      Your name
+      <input maxlength="80" name="name" placeholder="e.g. Aditi Sharma" required=""/>
+     </label>
+     {% endif %}
+     <label>
+      Email address
+      <input autocomplete="email" name="email" placeholder="you@example.com" required="" type="email"/>
+     </label>
+     <label>
+      Password
+      <input autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" minlength="8" name="password" placeholder="At least 8 characters" required="" type="password"/>
+     </label>
+     <input name="next" type="hidden" value="{{ next_page or '' }}"/>
+     <button class="button button-dark account-submit" type="submit">
+      {{ 'Create citizen account' if mode == 'register' else 'Sign in securely' }}
+      <span>
+       &nearrow;
+      </span>
+     </button>
+    </form>
+    <p class="account-switch">
+     {% if mode == 'register' %}Already registered?
+     <a href="{{ url_for('login') }}">
+      Sign in
+     </a>
+     {% else %}New to CivicPulse?
+     <a href="{{ url_for('register') }}">
+      Create a citizen account
+     </a>
+     {% endif %}
+    </p>
+    <div class="account-foot">
+     <span>
+      ROLE-BASED ACCESS
+     </span>
+     <span>
+      ENCRYPTED PASSWORD STORAGE
+     </span>
+    </div>
+   </div>
+   <a class="back-home" href="/">
+    &larr; Back to CivicPulse
+   </a>
+  </div>
+ </body>
+</html>
